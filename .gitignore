@@ -1,0 +1,8 @@
+build/
+test/target/
+test/assets/
+*.apk
+*.jks
+*.keystore
+*.p12
+clave*.txt
