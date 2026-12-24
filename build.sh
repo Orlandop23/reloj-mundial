@@ -7,7 +7,7 @@ KS=${KEYSTORE:?set KEYSTORE to the signing keystore}; PASSF=${KEYPASS_FILE:?set 
 rm -rf build/gen build/obj build/res.zip build/*.apk build/classes.dex; mkdir -p build/gen build/obj
 $BT/aapt2 compile --dir res -o build/res.zip
 $BT/aapt2 link -o build/base.apk -I $JAR --manifest AndroidManifest.xml --java build/gen build/res.zip \
-  --min-sdk-version 26 --target-sdk-version 34 --version-code 1 --version-name 1.0 --auto-add-overlay
+  --min-sdk-version 26 --target-sdk-version 34 --version-code 2 --version-name 1.1 --auto-add-overlay
 javac -nowarn -source 8 -target 8 -bootclasspath $JAR -encoding UTF-8 -d build/obj $(find shared android build/gen -name '*.java') 2>&1 | grep -v -e JAVA_TOOL -e 'warning: \[options\]' || true
 dalvik-exchange --dex --min-sdk-version=26 --output=build/classes.dex build/obj
 (cd build && zip -q base.apk classes.dex)

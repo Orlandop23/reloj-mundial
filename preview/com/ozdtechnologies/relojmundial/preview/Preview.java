@@ -65,8 +65,10 @@ public final class Preview {
         FontMetrics fm = g.getFontMetrics(); float lh = size * Plan.LINE; g.drawString(s, x, top + (lh - fm.getHeight()) / 2 + fm.getAscent());
     }
 
-    public static BufferedImage render(float W, float H, long now, boolean is12, float scale) {
-        Locale es = new Locale("es", "CO"); Plan p = Plan.make(W, H, 1, M, is12, es); is12 = p.is12;
+    public static BufferedImage render(float W, float H, long now, boolean is12, float scale) { return render(W, H, now, is12, scale, new String[]{"BOG", "MAD", "MEL"}); }
+    public static BufferedImage render(float W, float H, long now, boolean is12, float scale, String[] codes) {
+        Sun.City[] cs = new Sun.City[3]; for (int i = 0; i < 3; i++) cs[i] = com.ozdtechnologies.relojmundial.Cities.byCode(codes[i]);
+        Locale es = new Locale("es", "CO"); Plan p = Plan.make(W, H, 1, M, is12, es, cs, now); is12 = p.is12;
         BufferedImage img = new BufferedImage(Math.round(W * scale), Math.round(H * scale), BufferedImage.TYPE_INT_ARGB);
         Graphics2D g = img.createGraphics();
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
@@ -77,7 +79,7 @@ public final class Preview {
         g.setClip(new RoundRectangle2D.Float(0, 0, W, H, 32, 32));
         Art.cover(d, W, H, p.seams());
         for (int i = 0; i < 3; i++) {
-            Sun.City c = Sun.CITIES[i]; double alt = Sun.alt(now, c.lat, c.lon); boolean day = alt > -0.833, low = alt < 9;
+            Sun.City c = cs[i]; final int slot = i; double alt = Sun.alt(now, c.lat, c.lon); boolean day = alt > -0.833, low = alt < 9;
             float x = p.kind == Plan.FLAT ? Plan.EDGE + i * (p.cellW + Plan.GAP) : Plan.EDGE, y = p.kind == Plan.FLAT ? Plan.EDGE : Plan.EDGE + i * (p.cellH + Plan.GAP);
             java.awt.geom.AffineTransform t0 = g.getTransform(); Shape c0 = g.getClip();
             g.translate(x, y);
@@ -93,7 +95,7 @@ public final class Preview {
                 text(g, p.labels[i], x0, top, Plan.NAME, false, soft);
                 if (p.dateShown && p.dateBeside) { g.setFont(font(Plan.META, false)); text(g, date, x0 + cw - g.getFontMetrics().stringWidth(date), top + (lineN - lineM) / 2, Plan.META, false, soft); }
                 top += lineN + 2;
-                box(d, g, c, p, x0 - Plan.BOX_START, top, time, ink);
+                box(d, g, slot, p, x0 - Plan.BOX_START, top, time, ink); if (p.utcShown) text(g, p.utc[i], x0 - Plan.BOX_START + p.boxW + Plan.UTC_GAP, top + p.boxH - 9 - Plan.UTC * Plan.LINE, Plan.UTC, false, (soft & 0xFFFFFF) | 0xC0000000);
                 top += p.boxH;
                 if (p.dateShown && !p.dateBeside) { text(g, date, x0, top, Plan.META, false, soft); top += lineM; }
                 if (p.note) { text(g, Plan.sunNote(now, c, p.notes, is12, es), x0, top + 2, Plan.META, false, soft); top += lineM + 2; }
@@ -101,12 +103,12 @@ public final class Preview {
             } else if (p.kind == Plan.FLAT) {
                 float h = lineN + 2 + p.boxH, top = (p.cellH - h) / 2;
                 text(g, p.labels[i], p.padH, top, Plan.NAME, false, soft);
-                box(d, g, c, p, p.padH - Plan.BOX_START, top + lineN + 2, time, ink);
+                box(d, g, slot, p, p.padH - Plan.BOX_START, top + lineN + 2, time, ink); if (p.utcShown) { g.setFont(font(Plan.UTC, false)); text(g, p.utc[i], p.cellW - p.padH - g.getFontMetrics().stringWidth(p.utc[i]), top + (lineN - Plan.UTC * Plan.LINE) / 2, Plan.UTC, false, (soft & 0xFFFFFF) | 0xC0000000); }
             } else {
                 float h = lineN + (p.dateShown ? lineM : 0), top = (p.cellH - h) / 2;
                 text(g, p.labels[i], p.padH, top, Plan.NAME, false, soft);
                 if (p.dateShown) text(g, date, p.padH, top + lineN, Plan.META, false, soft);
-                box(d, g, c, p, p.cellW - p.padH - p.boxW, (p.cellH - p.boxH) / 2, time, ink);
+                box(d, g, slot, p, p.cellW - p.padH - p.boxW, (p.cellH - p.boxH) / 2, time, ink); if (p.utcShown) text(g, p.utc[i], p.cellW - p.padH - p.boxW - Plan.UTC_GAP - p.utcW, (p.cellH + p.boxH) / 2 - 9 - Plan.UTC * Plan.LINE, Plan.UTC, false, (soft & 0xFFFFFF) | 0xC0000000);
             }
             g.setTransform(t0); g.setClip(c0);
         }
@@ -115,8 +117,8 @@ public final class Preview {
     }
 
     /** The time in its box, and the snake round it for Madrid. */
-    static void box(AwtG d, Graphics2D g, Sun.City c, Plan p, float x, float y, String time, int ink) {
-        if (c.snake) { g.translate(x, y); Art.serpent(d, p.boxW, p.boxH, 2, p.boxW - 1, p.T); g.translate(-x, -y); }
+    static void box(AwtG d, Graphics2D g, int slot, Plan p, float x, float y, String time, int ink) {
+        if (slot == 1) { g.translate(x, y); Art.serpent(d, p.boxW, p.boxH, 2, p.boxW - 1, p.T); g.translate(-x, -y); }
         text(g, time, x + Plan.BOX_START, y + Plan.BOX_V, p.T, true, ink);
     }
 
@@ -127,7 +129,7 @@ public final class Preview {
         for (float[] s : sizes) for (boolean is12 : new boolean[]{true, false}) {
             BufferedImage img = render(s[0], s[1], now, is12, 3);
             ImageIO.write(img, "png", new File(out, String.format("w%.0fx%.0f_%s.png", s[0], s[1], is12 ? "12h" : "24h")));
-            Plan p = Plan.make(s[0], s[1], 1, M, is12, new Locale("es", "CO"));
+            Plan p = Plan.make(s[0], s[1], 1, M, is12, new Locale("es", "CO"), new Sun.City[]{com.ozdtechnologies.relojmundial.Cities.byCode("BOG"), com.ozdtechnologies.relojmundial.Cities.byCode("MAD"), com.ozdtechnologies.relojmundial.Cities.byCode("MEL")}, now);
             System.out.printf("%sx%s %s kind=%d T=%.0f side=%.0f note=%b/%d bar=%b date=%b/%b code=%b widest=%s%n", s[0], s[1], is12, p.kind, p.T, p.side, p.note, p.notes, p.bar, p.dateShown, p.dateBeside, p.code, p.widest);
         }
     }

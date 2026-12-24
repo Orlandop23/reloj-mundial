@@ -21,7 +21,7 @@ public class MainActivity extends Activity {
         int pad = WorldClockWidget.px(this, 24);
         LinearLayout col = new LinearLayout(this); col.setOrientation(LinearLayout.VERTICAL); col.setPadding(pad, pad, pad, pad); col.setGravity(Gravity.CENTER_HORIZONTAL);
         col.addView(text("Reloj Mundial", 28, true, Art.NIGHT_INK));
-        col.addView(text("Bogotá, Madrid y Melbourne en tu pantalla de inicio.", 16, false, Art.NIGHT_SOFT));
+        col.addView(text("Tres ciudades del mundo en tu pantalla de inicio.", 16, false, Art.NIGHT_SOFT));
         ImageView pic = new ImageView(this); pic.setImageResource(R.drawable.preview); pic.setAdjustViewBounds(true);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT); lp.topMargin = pad; lp.bottomMargin = pad;
         col.addView(pic, lp);
@@ -37,7 +37,7 @@ public class MainActivity extends Activity {
             col.addView(add);
         }
         col.addView(text("También puedes mantener presionado un espacio vacío de la pantalla de inicio, tocar Widgets y buscar Reloj Mundial. "
-            + "Las horas avanzan solas; los dibujos de día y de noche se renuevan cada hora y en cada amanecer y ocaso.", 14, false, Art.NIGHT_SOFT));
+            + "Toca cualquier lámina del widget para cambiar su ciudad. Las horas avanzan solas; los dibujos de día y de noche se renuevan cada hora y en cada amanecer y ocaso.", 14, false, Art.NIGHT_SOFT));
         ScrollView sv = new ScrollView(this); sv.setBackgroundColor(Art.COVER); sv.addView(col);
         setContentView(sv);
         getWindow().setStatusBarColor(Art.COVER); getWindow().setNavigationBarColor(Art.COVER);

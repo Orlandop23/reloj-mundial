@@ -11,17 +11,11 @@ public final class Sun {
     static final long DAY = 86400000L, HOUR = 3600000L;
 
     public static final class City {
-        public final String code, name, zone; public final double lat, lon, peak; public final int seed; public final boolean snake;
-        City(String code, String name, String zone, double lat, double lon, int seed, double peak, boolean snake) {
-            this.code = code; this.name = name; this.zone = zone; this.lat = lat; this.lon = lon; this.seed = seed; this.peak = peak; this.snake = snake;
+        public final String code, name, country, zone; public final double lat, lon, peak; public final int seed;
+        public City(String code, String name, String country, String zone, double lat, double lon, int seed, double peak) {
+            this.code = code; this.name = name; this.country = country; this.zone = zone; this.lat = lat; this.lon = lon; this.seed = seed; this.peak = peak;
         }
     }
-
-    public static final City[] CITIES = {
-        new City("BOG", "Bogotá", "America/Bogota", 4.71, -74.07, 71, 1.5, false),
-        new City("MAD", "Madrid", "Europe/Madrid", 40.42, -3.7, 2024, 0.9, true),
-        new City("MEL", "Melbourne", "Australia/Melbourne", -37.81, 144.96, 509, 0.6, false),
-    };
 
     public static double alt(long ms, double lat, double lon) {
         double r = Math.PI / 180, n = ms / (double) DAY - 10957.5, L = 280.46 + 0.9856474 * n, g = (357.528 + 0.9856003 * n) * r;

@@ -11,14 +11,15 @@ import java.util.TimeZone;
  */
 public final class Plan {
     public static final int FLAT = 0, STACK = 1, ROWS = 2;
-    public static final float EDGE = 16, GAP = 8, NAME = 15, META = 13, BOX_START = 10, BOX_END = 6, BOX_V = 4, LINE = 1.32f;
+    public static final float EDGE = 16, GAP = 8, NAME = 15, META = 13, BOX_START = 10, BOX_END = 6, BOX_V = 4, LINE = 1.32f, UTC = 11, UTC_GAP = 4;
 
     /** Width of serif text of size dp (already scaled by the font scale), bold or not. */
     public interface Measure { float width(String s, float size, boolean bold); }
 
     public int kind; public float W, H, fs, cellW, cellH, padH, padV, T, nameSize, side, timeW, boxW, boxH;
-    public boolean is12, fits = true, code, dateShown, dateBeside, note, bar; public int notes; public String widest;
-    public String[] labels = new String[3]; public float[] labelW = new float[3];
+    public boolean is12, fits = true, utcShown = true, utcBelow, code, dateShown, dateBeside, note, bar; public int notes; public String widest;
+    public String[] labels = new String[3], utc = new String[3]; public float[] labelW = new float[3]; public float utcW;
+    public Sun.City[] cities;
 
     public float line(float size) { return size * fs * LINE; }
     public float inner() { return cellW - 2 * padH; }
@@ -37,26 +38,29 @@ public final class Plan {
         return best;
     }
 
-    public static Plan make(float W, float H, float fs, Measure m, boolean is12, Locale locale) {
-        Plan p = new Plan(); p.W = W; p.H = H; p.fs = fs; p.is12 = is12; p.widest = widest(m, is12, locale);
+    public static Plan make(float W, float H, float fs, Measure m, boolean is12, Locale locale, Sun.City[] cities, long now) {
+        Plan p = new Plan(); p.W = W; p.H = H; p.fs = fs; p.is12 = is12; p.widest = widest(m, is12, locale); p.cities = cities;
+        for (int i = 0; i < 3; i++) { p.utc[i] = Cities.utc(cities[i], now); p.utcW = Math.max(p.utcW, m.width(p.utc[i], UTC * fs, false)); }
         if (H < 160) p.flat(m); else if (!p.stack(m)) p.rows(m);
         // Where a time with a.m. or p.m. has too little room, the widget keeps 24 hours.
-        if (!p.fits && is12) return make(W, H, fs, m, false, locale);
+        if (!p.fits && is12) return make(W, H, fs, m, false, locale, cities, now);
         return p;
     }
 
     float tw(Measure m, float size) { return m.width(widest, size * fs, true); }
     float nw(Measure m, String s, float size) { return m.width(s, size * fs, false); }
-    float namesW(Measure m, float size, boolean codes) { float w = 0; for (Sun.City c : Sun.CITIES) w = Math.max(w, nw(m, codes ? c.code : c.name, size)); return w; }
+    float namesW(Measure m, float size, boolean codes) { float w = 0; for (Sun.City c : cities) w = Math.max(w, nw(m, codes ? c.code : c.name, size)); return w; }
     void box(Measure m, float size) { T = size; timeW = tw(m, size); boxW = timeW + BOX_START + BOX_END; boxH = line(size) + 2 * BOX_V; }
-    void labels(Measure m) { for (int i = 0; i < 3; i++) { labels[i] = code ? Sun.CITIES[i].code : Sun.CITIES[i].name; labelW[i] = nw(m, labels[i], nameSize); } }
+    void labels(Measure m) { for (int i = 0; i < 3; i++) { labels[i] = code ? cities[i].code : cities[i].name; labelW[i] = nw(m, labels[i], nameSize); } }
 
     void flat(Measure m) {
         kind = FLAT; padH = 8; padV = 4; cellW = (W - 2 * EDGE - 2 * GAP) / 3; cellH = H - 2 * EDGE; nameSize = NAME;
-        float room = inner(); code = namesW(m, NAME, false) > room;
+        float room = inner(), u = utcW + UTC_GAP; code = namesW(m, NAME, false) + u > room;
+        // The UTC beside the name, or under the time where the name leaves no room.
+        utcBelow = namesW(m, NAME, code) + u > room; if (utcBelow) code = namesW(m, NAME, false) > room;
         for (float s : new float[]{32, 26, 22, 20, 18, 17, 15}) {
             box(m, s);
-            fits = boxW <= room && line(NAME) + 2 + boxH <= cellH - 2 * padV;
+            fits = boxW <= room && line(NAME) + 2 + boxH + (utcBelow ? line(UTC) : 0) <= cellH - 2 * padV;
             if (fits) break;
         }
         labels(m);
@@ -66,7 +70,7 @@ public final class Plan {
         kind = STACK; padH = 12; padV = 8; cellW = W - 2 * EDGE; cellH = (H - 2 * EDGE - 2 * GAP) / 3; nameSize = NAME;
         side = cellW >= 260 ? (cellW >= 308 ? 88 : 60) : 0;
         float cw = textCol(), ch = cellH - 2 * padV; boolean ok = false;
-        for (float s : new float[]{32, 26, 22, 20}) { box(m, s); if (boxW <= cw && line(NAME) + 2 + boxH <= ch) { ok = true; break; } }
+        for (float s : new float[]{32, 26, 22, 20}) { box(m, s); if (boxW + UTC_GAP + utcW <= cw && line(NAME) + 2 + boxH <= ch) { ok = true; break; } }
         if (!ok || namesW(m, NAME, false) > cw) return false;
         code = false; labels(m); dateShown = true;
         float dateW = m.width("mié. 30", META * fs, false) * 1.05f;
@@ -82,25 +86,34 @@ public final class Plan {
     }
 
     void rows(Measure m) {
-        kind = ROWS; padH = W < 200 ? 8 : 12; padV = 4; cellW = W - 2 * EDGE; cellH = (H - 2 * EDGE - 2 * GAP) / 3; nameSize = NAME; side = 0;
+        kind = ROWS; padH = W < 200 ? 8 : 12; padV = 4;
+        if ((H - 2 * EDGE - 2 * GAP) / 3 < 48) padV = 2; cellW = W - 2 * EDGE; cellH = (H - 2 * EDGE - 2 * GAP) / 3; nameSize = NAME; side = 0;
         float room = inner(); boolean found = false;
         for (float s : new float[]{26, 22, 20, 17, 15}) {
             box(m, s);
             if (boxH > cellH - 2 * padV) continue;
-            for (boolean c : new boolean[]{false, true}) { if (namesW(m, NAME, c) + 8 + boxW <= room) { code = c; found = true; break; } }
+            for (boolean c : new boolean[]{false, true}) { if (namesW(m, NAME, c) + 8 + utcW + UTC_GAP + 6 + boxW <= room) { code = c; found = true; utcBelow = false; break; } }
+            // Else the UTC under the name.
+            if (!found) for (boolean c : new boolean[]{false, true}) {
+                if (namesW(m, NAME, c) + 8 + Math.max(0, utcW - namesW(m, NAME, c)) + boxW <= room && line(NAME) + line(UTC) <= cellH - 2 * padV) { code = c; found = true; utcBelow = true; break; }
+            }
             if (found) break;
         }
-        if (!found) { box(m, 15); code = true; fits = false; }
+        if (!found && !is12) {
+            // Without the UTC: the time first, the UTC only where it still fits.
+            for (float s : new float[]{22, 20, 17, 15}) { box(m, s); if (boxH <= cellH - 2 * padV && namesW(m, NAME, true) + 8 + boxW <= room) { code = true; found = true; utcShown = false; break; } }
+        }
+        if (!found) { box(m, 15); code = true; fits = false; utcShown = false; }
         labels(m);
-        dateShown = line(NAME) + line(META) + 2 <= cellH - 2 * padV;
+        dateShown = !utcBelow && line(NAME) + line(META) + 2 <= cellH - 2 * padV;
         dateBeside = false;
     }
 
     /** The room that the words leave for a picture on the plate of city i. */
     public Art.Zone zone(int i) {
         if (kind == STACK) return side > 0 ? new Art.Zone(Art.Zone.SIDE, cellW - side - 4, cellW, cellH) : null;
-        if (kind == FLAT) { float x0 = padH + labelW[i] + 5; return cellW - x0 < 18 ? null : new Art.Zone(Art.Zone.CORNER, x0, cellW, padV + line(NAME)); }
-        float x0 = padH + labelW[i] + 10, x1 = cellW - padH - boxW - 6;
+        if (kind == FLAT) { float x0 = padH + labelW[i] + 5 + (utcShown && !utcBelow ? utcW + UTC_GAP : 0); return cellW - x0 < 18 ? null : new Art.Zone(Art.Zone.CORNER, x0, cellW, padV + line(NAME)); }
+        float x0 = padH + Math.max(labelW[i], utcShown && utcBelow ? utcW : 0) + 10, x1 = cellW - padH - boxW - 6 - (utcShown && !utcBelow ? utcW + UTC_GAP + 6 : 0);
         return x1 - x0 < 24 ? null : new Art.Zone(Art.Zone.CREST, x0, x1, dateShown ? cellH * 0.54f : cellH * 0.8f);
     }
 

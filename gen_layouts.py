@@ -18,6 +18,10 @@ def date(i, kind):
     return f'<TextClock android:id="@+id/date{kind}{i}" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="serif" android:textSize="13sp" android:maxLines="1" android:format12Hour="EEE d" android:format24Hour="EEE d" android:timeZone="{ZONES[i]}" android:visibility="{vis}"/>'
 def hidden(i, what):
     return f'<ImageView android:id="@+id/{what}" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone"/>'
+def utc(i, extra=""):
+    return f'<TextView android:id="@+id/utc{i}" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="serif" android:fontFeatureSettings="tnum" android:textSize="11sp" android:maxLines="1" android:visibility="gone" {extra}/>'
+def utcb(i):
+    return utc(i).replace('id="@+id/utc{i}"'.format(i=i) if False else f'android:id="@+id/utc{i}"', f'android:id="@+id/utcB{i}"')
 def note(i):
     return f'<TextView android:id="@+id/note{i}" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:fontFamily="serif" android:fontFeatureSettings="tnum" android:textSize="13sp" android:maxLines="1" android:visibility="gone"/>'
 def bar(i):
@@ -28,8 +32,12 @@ def stack(i):
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="2dp">
           {name(i)}
           {date(i, "R")}
-        </LinearLayout>{box(i)}
+        </LinearLayout>
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="bottom">{box(i)}
+          {utc(i, 'android:layout_marginStart="4dp" android:layout_marginLeft="4dp" android:paddingBottom="9dp"')}
+        </LinearLayout>
         {date(i, "B")}
+        {utcb(i)}
         {note(i)}
         {bar(i)}
       </LinearLayout>
@@ -40,20 +48,26 @@ def rows(i):
     return f'''<LinearLayout android:id="@+id/content{i}" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:gravity="center_vertical">
       <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical">
         {name(i, "match_parent", False)}
+        {utcb(i)}
         {date(i, "B")}
         {date(i, "R")}
       </LinearLayout>
-      <FrameLayout android:layout_width="wrap_content" android:layout_height="wrap_content">{box(i).replace('android:layout_marginStart="-10dp" android:layout_marginLeft="-10dp"', '')}
-      </FrameLayout>
+      <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="bottom">
+        {utc(i, 'android:paddingBottom="9dp" android:layout_marginEnd="6dp" android:layout_marginRight="6dp"')}{box(i).replace('android:layout_marginStart="-10dp" android:layout_marginLeft="-10dp"', '')}
+      </LinearLayout>
       {note(i)}{bar(i)}
       <FrameLayout android:id="@+id/side60_{i}" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone"/>
       <FrameLayout android:id="@+id/side88_{i}" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone"/>
     </LinearLayout>'''
 def flat(i):
     return f'''<LinearLayout android:id="@+id/content{i}" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center_vertical">
-      {name(i, "match_parent", False)}
+      <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+        {name(i)}
+        {utc(i, 'android:layout_marginStart="4dp" android:layout_marginLeft="4dp"')}
+      </LinearLayout>
       <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp">{box(i)}
       </LinearLayout>
+      {utcb(i)}
       {date(i, "B")}{date(i, "R")}{note(i)}{bar(i)}
       <FrameLayout android:id="@+id/side60_{i}" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone"/>
       <FrameLayout android:id="@+id/side88_{i}" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone"/>

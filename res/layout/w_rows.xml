@@ -7,16 +7,18 @@
     <LinearLayout android:id="@+id/content0" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:gravity="center_vertical">
       <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical">
         <TextView android:id="@+id/name0" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="serif" android:textSize="15sp" android:maxLines="1" android:ellipsize="end"/>
+        <TextView android:id="@+id/utcB0" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="serif" android:fontFeatureSettings="tnum" android:textSize="11sp" android:maxLines="1" android:visibility="gone" />
         <TextClock android:id="@+id/dateB0" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="serif" android:textSize="13sp" android:maxLines="1" android:format12Hour="EEE d" android:format24Hour="EEE d" android:timeZone="America/Bogota" android:visibility="gone"/>
         <TextClock android:id="@+id/dateR0" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="serif" android:textSize="13sp" android:maxLines="1" android:format12Hour="EEE d" android:format24Hour="EEE d" android:timeZone="America/Bogota" android:visibility="gone"/>
       </LinearLayout>
-      <FrameLayout android:layout_width="wrap_content" android:layout_height="wrap_content">
+      <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="bottom">
+        <TextView android:id="@+id/utc0" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="serif" android:fontFeatureSettings="tnum" android:textSize="11sp" android:maxLines="1" android:visibility="gone" android:paddingBottom="9dp" android:layout_marginEnd="6dp" android:layout_marginRight="6dp"/>
         <FrameLayout android:layout_width="wrap_content" android:layout_height="wrap_content" >
             <ImageView android:id="@+id/snake0" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:visibility="gone" android:importantForAccessibility="no"/>
             <TextView android:id="@+id/wide0" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingStart="10dp" android:paddingLeft="10dp" android:paddingEnd="6dp" android:paddingRight="6dp" android:paddingTop="4dp" android:paddingBottom="4dp" android:fontFamily="serif" android:textStyle="bold" android:fontFeatureSettings="tnum" android:textSize="26sp" android:maxLines="1" android:visibility="invisible"/>
             <TextClock android:id="@+id/time0" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingStart="10dp" android:paddingLeft="10dp" android:paddingEnd="6dp" android:paddingRight="6dp" android:paddingTop="4dp" android:paddingBottom="4dp" android:fontFamily="serif" android:textStyle="bold" android:fontFeatureSettings="tnum" android:textSize="26sp" android:maxLines="1" android:format12Hour="h:mm a" android:format24Hour="HH:mm" android:timeZone="America/Bogota"/>
         </FrameLayout>
-      </FrameLayout>
+      </LinearLayout>
       <TextView android:id="@+id/note0" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:fontFamily="serif" android:fontFeatureSettings="tnum" android:textSize="13sp" android:maxLines="1" android:visibility="gone"/><ImageView android:id="@+id/bar0" android:layout_width="match_parent" android:layout_height="12dp" android:layout_marginTop="8dp" android:scaleType="fitXY" android:visibility="gone"/>
       <FrameLayout android:id="@+id/side60_0" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone"/>
       <FrameLayout android:id="@+id/side88_0" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone"/>
@@ -27,16 +29,18 @@
     <LinearLayout android:id="@+id/content1" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:gravity="center_vertical">
       <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical">
         <TextView android:id="@+id/name1" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="serif" android:textSize="15sp" android:maxLines="1" android:ellipsize="end"/>
+        <TextView android:id="@+id/utcB1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="serif" android:fontFeatureSettings="tnum" android:textSize="11sp" android:maxLines="1" android:visibility="gone" />
         <TextClock android:id="@+id/dateB1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="serif" android:textSize="13sp" android:maxLines="1" android:format12Hour="EEE d" android:format24Hour="EEE d" android:timeZone="Europe/Madrid" android:visibility="gone"/>
         <TextClock android:id="@+id/dateR1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="serif" android:textSize="13sp" android:maxLines="1" android:format12Hour="EEE d" android:format24Hour="EEE d" android:timeZone="Europe/Madrid" android:visibility="gone"/>
       </LinearLayout>
-      <FrameLayout android:layout_width="wrap_content" android:layout_height="wrap_content">
+      <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="bottom">
+        <TextView android:id="@+id/utc1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="serif" android:fontFeatureSettings="tnum" android:textSize="11sp" android:maxLines="1" android:visibility="gone" android:paddingBottom="9dp" android:layout_marginEnd="6dp" android:layout_marginRight="6dp"/>
         <FrameLayout android:layout_width="wrap_content" android:layout_height="wrap_content" >
             <ImageView android:id="@+id/snake1" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:visibility="gone" android:importantForAccessibility="no"/>
             <TextView android:id="@+id/wide1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingStart="10dp" android:paddingLeft="10dp" android:paddingEnd="6dp" android:paddingRight="6dp" android:paddingTop="4dp" android:paddingBottom="4dp" android:fontFamily="serif" android:textStyle="bold" android:fontFeatureSettings="tnum" android:textSize="26sp" android:maxLines="1" android:visibility="invisible"/>
             <TextClock android:id="@+id/time1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingStart="10dp" android:paddingLeft="10dp" android:paddingEnd="6dp" android:paddingRight="6dp" android:paddingTop="4dp" android:paddingBottom="4dp" android:fontFamily="serif" android:textStyle="bold" android:fontFeatureSettings="tnum" android:textSize="26sp" android:maxLines="1" android:format12Hour="h:mm a" android:format24Hour="HH:mm" android:timeZone="Europe/Madrid"/>
         </FrameLayout>
-      </FrameLayout>
+      </LinearLayout>
       <TextView android:id="@+id/note1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:fontFamily="serif" android:fontFeatureSettings="tnum" android:textSize="13sp" android:maxLines="1" android:visibility="gone"/><ImageView android:id="@+id/bar1" android:layout_width="match_parent" android:layout_height="12dp" android:layout_marginTop="8dp" android:scaleType="fitXY" android:visibility="gone"/>
       <FrameLayout android:id="@+id/side60_1" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone"/>
       <FrameLayout android:id="@+id/side88_1" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone"/>
@@ -47,16 +51,18 @@
     <LinearLayout android:id="@+id/content2" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:gravity="center_vertical">
       <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical">
         <TextView android:id="@+id/name2" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="serif" android:textSize="15sp" android:maxLines="1" android:ellipsize="end"/>
+        <TextView android:id="@+id/utcB2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="serif" android:fontFeatureSettings="tnum" android:textSize="11sp" android:maxLines="1" android:visibility="gone" />
         <TextClock android:id="@+id/dateB2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="serif" android:textSize="13sp" android:maxLines="1" android:format12Hour="EEE d" android:format24Hour="EEE d" android:timeZone="Australia/Melbourne" android:visibility="gone"/>
         <TextClock android:id="@+id/dateR2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="serif" android:textSize="13sp" android:maxLines="1" android:format12Hour="EEE d" android:format24Hour="EEE d" android:timeZone="Australia/Melbourne" android:visibility="gone"/>
       </LinearLayout>
-      <FrameLayout android:layout_width="wrap_content" android:layout_height="wrap_content">
+      <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="bottom">
+        <TextView android:id="@+id/utc2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFamily="serif" android:fontFeatureSettings="tnum" android:textSize="11sp" android:maxLines="1" android:visibility="gone" android:paddingBottom="9dp" android:layout_marginEnd="6dp" android:layout_marginRight="6dp"/>
         <FrameLayout android:layout_width="wrap_content" android:layout_height="wrap_content" >
             <ImageView android:id="@+id/snake2" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:visibility="gone" android:importantForAccessibility="no"/>
             <TextView android:id="@+id/wide2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingStart="10dp" android:paddingLeft="10dp" android:paddingEnd="6dp" android:paddingRight="6dp" android:paddingTop="4dp" android:paddingBottom="4dp" android:fontFamily="serif" android:textStyle="bold" android:fontFeatureSettings="tnum" android:textSize="26sp" android:maxLines="1" android:visibility="invisible"/>
             <TextClock android:id="@+id/time2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingStart="10dp" android:paddingLeft="10dp" android:paddingEnd="6dp" android:paddingRight="6dp" android:paddingTop="4dp" android:paddingBottom="4dp" android:fontFamily="serif" android:textStyle="bold" android:fontFeatureSettings="tnum" android:textSize="26sp" android:maxLines="1" android:format12Hour="h:mm a" android:format24Hour="HH:mm" android:timeZone="Australia/Melbourne"/>
         </FrameLayout>
-      </FrameLayout>
+      </LinearLayout>
       <TextView android:id="@+id/note2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:fontFamily="serif" android:fontFeatureSettings="tnum" android:textSize="13sp" android:maxLines="1" android:visibility="gone"/><ImageView android:id="@+id/bar2" android:layout_width="match_parent" android:layout_height="12dp" android:layout_marginTop="8dp" android:scaleType="fitXY" android:visibility="gone"/>
       <FrameLayout android:id="@+id/side60_2" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone"/>
       <FrameLayout android:id="@+id/side88_2" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone"/>
